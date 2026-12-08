@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+      <span class="eyebrow">Records</span>
+      <h1 style="margin: 0 0 0.2rem;">Your Screening &amp; Scan History</h1>
+      <p style="margin: 0; color: var(--text-muted);">
+        Every checkup is timestamped and accessible only to your account.
+      </p>
+    </div>
+    <a href="{{ url_for('screening') }}" class="btn btn-primary">+ Start New Screening</a>
+  </div>
+
+  <!-- Screenings Table -->
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <h2 style="margin-top: 0; font-size: 1.25rem;">Questionnaire &amp; Activity Screenings</h2>
+    {% if screenings %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Questionnaire</th>
+              <th>E-Activity</th>
+              <th>Combined</th>
+              <th>Level</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in screenings %}
+              <tr>
+                <td>{{ s.created_at | nice_dt }}</td>
+                <td>{{ s.q_score }} / 45 ({{ s.q_pct }}%)</td>
+                <td>{{ s.act_correct }} / {{ s.act_total }}</td>
+                <td><strong>{{ s.combined }}%</strong></td>
+                <td><span class="badge badge-{{ s.level|lower }}">{{ s.level }}</span></td>
+                <td>
+                  <a href="{{ url_for('report', screening_id=s.id) }}" class="btn btn-outline btn-sm">
+                    View problem report
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted); margin: 0;">
+        No screenings recorded yet. <a href="{{ url_for('screening') }}">Take your first screening</a>.
+      </p>
+    {% endif %}
+  </div>
+
+  <!-- Eye Scans & Eye Photos -->
+  <div class="grid-2">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <h3 style="margin: 0;">Live Eye Scans</h3>
+        <a href="{{ url_for('eyescan') }}" class="btn btn-outline btn-sm">New Scan</a>
+      </div>
+      {% if eye_scans %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Blink Rate</th>
+                <th>Risk</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for scan in eye_scans %}
+                <tr>
+                  <td>{{ scan.created_at | nice_dt }}</td>
+                  <td>{{ scan.blink_rate }}/min</td>
+                  <td><span class="badge badge-{{ scan.level|lower }}">{{ scan.risk }}% ({{ scan.level }})</span></td>
+                  <td><a href="{{ url_for('eyescan_report', scan_id=scan.id) }}">View</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: var(--text-muted); margin: 0;">No live eye scans yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <h3 style="margin: 0;">Eye Photos</h3>
+        <a href="{{ url_for('eyephoto') }}" class="btn btn-outline btn-sm">New Photo</a>
+      </div>
+      {% if eye_photos %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Redness</th>
+                <th>Risk</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in eye_photos %}
+                <tr>
+                  <td>{{ p.created_at | nice_dt }}</td>
+                  <td>{{ p.redness }}/100</td>
+                  <td><span class="badge badge-{{ p.level|lower }}">{{ p.risk }}% ({{ p.level }})</span></td>
+                  <td><a href="{{ url_for('eyephoto_report', photo_id=p.id) }}">View</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: var(--text-muted); margin: 0;">No eye photos uploaded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="margin-bottom: 1.5rem;">
+    <span class="eyebrow">Architecture &amp; Scope</span>
+    <h1 style="margin: 0 0 0.35rem;">About SightSathi AI</h1>
+    <p style="margin: 0; color: var(--text-muted); max-width: 740px;">
+      SightSathi AI is an educational vision awareness and longitudinal habit-monitoring prototype.
+      Tagline: <em>"Detect Early. Track Changes. Encourage Better Eye Care."</em>
+    </p>
+  </div>
+
+  <!-- Modules Overview -->
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <h2 style="margin-top: 0;">Core Modules</h2>
+    <div class="grid-3">
+      <div>
+        <h3>1. Awareness Screening</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          15-question structured survey across 6 visual domains paired with an 8-round shrinking E-Direction clarity activity.
+        </p>
+      </div>
+      <div>
+        <h3>2. Transparent Rule Engine</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Deterministic 60/40 weighted score, per-question problem extraction, category advice triggers (&ge;40%), and 5-point trend comparison.
+        </p>
+      </div>
+      <div>
+        <h3>3. Live Eye Scan (Webcam)</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          30-second local MediaPipe Face Mesh scan tracking blink rate, EAR openness, asymmetry, long closures, framing, and lighting.
+        </p>
+      </div>
+      <div>
+        <h3>4. Eye Photo (Mobile Camera)</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Client-side resizing &amp; static Face Mesh analysis measuring openness, symmetry, and sclera redness relative to cheek tone.
+        </p>
+      </div>
+      <div>
+        <h3>5. Dashboard &amp; History</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Interactive Chart.js line, pie, bar, and radar visualizations plus complete timestamped login and screening logs.
+        </p>
+      </div>
+      <div>
+        <h3>6. Eye Care &amp; 20-20-20 Timer</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Practical eye hygiene habits, interactive break timer, and urgent red-flag guidance.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Limitations & Future Enhancements -->
+  <div class="grid-2">
+    <div class="card">
+      <h2 style="margin-top: 0;">Known Limitations</h2>
+      <ul style="padding-left: 1.2rem; margin: 0; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.5rem;">
+        <li>Educational prototype only — cannot diagnose refractive errors, glaucoma, cataracts, or retinal conditions.</li>
+        <li>Lighting, camera resolution, glasses glare, and screen distance affect MediaPipe and E-activity readings.</li>
+        <li>Live webcam scanning requires <code>localhost</code> or HTTPS; phones on plain LAN HTTP should use Eye Photo instead.</li>
+        <li>MediaPipe Face Mesh requires an active internet connection to load model files from CDN.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0;">Future Enhancements</h2>
+      <ul style="padding-left: 1.2rem; margin: 0; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.5rem;">
+        <li>Optional HTTPS local certificate setup guide for mobile live webcam support.</li>
+        <li>CSV / JSON data export alongside printable PDF reports for clinician sharing.</li>
+        <li>Multi-language localization for regional accessibility.</li>
+        <li>Scheduled reminder notifications for 2–4 week awareness check-ins.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>Educational Prototype Notice:</strong> SightSathi AI is NOT a medical device or diagnostic service.
+    Always consult a licensed optometrist or ophthalmologist for clinical eye care.
+  </div>
+</div>
+{% endblock %}

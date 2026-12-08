@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Vision Awareness Questionnaire{% endblock %}
+
+{% block content %}
+<div class="sticky-progress">
+  <div class="container">
+    <div class="progress-row">
+      <span>Vision Awareness Questionnaire</span>
+      <span id="progressCounter">0 / 15 answered</span>
+    </div>
+    <div class="progress-track">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="max-width: 860px;">
+  <div style="margin-bottom: 1.5rem;">
+    <span class="eyebrow">Step 1 of 2</span>
+    <h1 style="margin: 0 0 0.4rem;">15-Question Visual Habits Check</h1>
+    <p style="margin: 0; color: var(--text-muted);">
+      Answer every question honestly based on your recent experience. Next, you will complete the 8-round E-Direction activity.
+    </p>
+  </div>
+
+  <form id="screeningForm" method="POST" action="{{ url_for('screening') }}">
+    {% for q in questions %}
+      <div class="card question-card">
+        <div class="question-meta">
+          <span class="badge badge-info">{{ q.category }}</span>
+          <span style="color: var(--text-muted); font-size: 0.85rem;">Question {{ q.id }} of 15</span>
+        </div>
+        <h3 style="margin: 0.25rem 0 0; font-size: 1.05rem;">{{ q.id }}. {{ q.text }}</h3>
+        <div class="option-grid">
+          {% for val, label in q.options %}
+            <label class="option-label">
+              <input
+                type="radio"
+                name="q{{ q.id }}"
+                value="{{ val }}"
+                required
+                {% if saved.get(q.id|string) == val %}checked{% endif %}
+              >
+              <span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+      <button type="submit" class="btn btn-primary btn-lg">Continue to E-Direction Activity →</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const form = document.getElementById("screeningForm");
+    const counter = document.getElementById("progressCounter");
+    const bar = document.getElementById("progressBar");
+    const total = 15;
+
+    function updateProgress() {
+      let answered = 0;
+      for (let i = 1; i <= total; i++) {
+        if (form.querySelector(`input[name="q${i}"]:checked`)) {
+          answered += 1;
+        }
+      }
+      counter.textContent = `${answered} / ${total} answered`;
+      bar.style.width = `${(answered / total) * 100}%`;
+    }
+
+    form.addEventListener("change", updateProgress);
+    updateProgress();
+  })();
+</script>
+{% endblock %}

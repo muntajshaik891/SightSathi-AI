@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Problem Report{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+      <span class="eyebrow">Screening Report #{{ screening.id }}</span>
+      <h1 style="margin: 0 0 0.2rem;">Vision Awareness Problem Report</h1>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+        Recorded on {{ screening.created_at | nice_dt }}
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.6rem;" class="no-print">
+      <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save PDF</button>
+      <a href="{{ url_for('screening') }}" class="btn btn-outline">New Screening</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Dashboard</a>
+    </div>
+  </div>
+
+  <!-- Top Row: Score Gauge, Breakdown & Trend -->
+  <div class="grid-3" style="margin-bottom: 1.5rem;">
+    <div class="card" style="text-align: center;">
+      <h3 style="margin-top: 0;">Combined Awareness Score</h3>
+      <div class="gauge-box">
+        <canvas id="scoreGauge"></canvas>
+        <div class="gauge-center">
+          <strong>{{ screening.combined }}%</strong>
+          <span class="badge badge-{{ screening.level|lower }}">{{ screening.level }}</span>
+        </div>
+      </div>
+      <p style="margin: 0.5rem 0 0; font-size: 0.84rem; color: var(--text-muted);">
+        Low (&lt;25) &middot; Moderate (25–49.9) &middot; High (&ge;50)
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Transparent Score Breakdown</h3>
+      <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.7rem;">
+        <li>
+          <strong>Questionnaire:</strong> {{ screening.q_score }} / 45 ({{ screening.q_pct }}%)
+          <div style="font-size: 0.82rem; color: var(--text-muted);">Weight: 60% of combined score</div>
+        </li>
+        <li>
+          <strong>E-Direction Activity:</strong> {{ screening.act_correct }} / {{ screening.act_total }} correct ({{ act_accuracy }}% accuracy)
+          <div style="font-size: 0.82rem; color: var(--text-muted);">Issue %: {{ act_issue_pct }}% &middot; Weight: 40%</div>
+        </li>
+        <li>
+          <strong>Formula:</strong> <code>0.6 × {{ screening.q_pct }} + 0.4 × {{ act_issue_pct }} = {{ screening.combined }}%</code>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Trend vs. Previous Test</h3>
+      <div style="margin-bottom: 0.65rem;">
+        <span class="badge badge-{{ trend.badge }}" style="font-size: 0.92rem; padding: 0.35rem 0.9rem;">
+          {{ trend.label }}
+        </span>
+      </div>
+      <p style="margin: 0 0 0.65rem; font-size: 0.92rem;">{{ trend.detail }}</p>
+      {% if prev_row %}
+        <p style="margin: 0; font-size: 0.83rem; color: var(--text-muted);">
+          Previous test: <strong>{{ prev_row.combined }}%</strong> on {{ prev_row.created_at | nice_dt }} (5-point threshold).
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Summary & Radar Chart -->
+  <div class="grid-2" style="margin-bottom: 1.5rem;">
+    <div class="card">
+      <h3 style="margin-top: 0;">Summary</h3>
+      <p style="margin: 0 0 1.2rem;">{{ screening.summary }}</p>
+      <h4>Category Scores (% of max)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in category_order %}
+              <tr>
+                <td>{{ cat }}</td>
+                <td>
+                  <strong>{{ categories[cat] }}%</strong>
+                  {% if categories[cat] >= 40 %}
+                    <span class="badge badge-moderate">Advice triggered</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Category Radar Profile</h3>
+      <div class="chart-box" style="height: 330px;">
+        <canvas id="categoryRadar"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Problems & Recommendations -->
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin-top: 0;">Flagged Awareness Items ({{ problems|length }})</h3>
+      {% if problems %}
+        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+          {% for p in problems %}
+            <div style="padding: 0.85rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                <strong style="font-size: 0.92rem;">{{ p.source }}</strong>
+                <span class="badge badge-{{ p.severity|lower }}">{{ p.severity }}</span>
+              </div>
+              <p style="margin: 0 0 0.25rem; font-size: 0.88rem; color: var(--text-muted);">{{ p.detail }}</p>
+              <div style="font-size: 0.82rem;">Response: <strong>{{ p.answer }}</strong></div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="flash flash-success" style="margin: 0;">
+          No responses scored 2 (Often) or higher, and activity accuracy was 60% or above.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Personalized Recommendations</h3>
+      <ul style="padding-left: 1.2rem; margin: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for rec in recommendations %}
+          <li style="font-size: 0.94rem;">{{ rec }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>Important Disclaimer:</strong> This SightSathi AI report is an educational awareness prototype,
+    NOT a medical diagnosis. It cannot diagnose eye diseases, measure eyesight power, or replace a clinical
+    eye examination by a qualified eye care professional.
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const combinedScore = {{ screening.combined | tojson }};
+    const level = {{ screening.level | tojson }};
+    const categoriesObj = {{ categories | tojson }};
+    const catOrder = {{ category_order | tojson }};
+    const catValues = catOrder.map((c) => categoriesObj[c] ?? 0);
+
+    const gaugeColor =
+      level === "Low" ? "#22c55e" : level === "Moderate" ? "#f59e0b" : "#ef4444";
+
+    const theme = window.getChartTheme();
+
+    new Chart(document.getElementById("scoreGauge"), {
+      type: "doughnut",
+      data: {
+        labels: ["Score", "Remaining"],
+        datasets: [
+          {
+            data: [combinedScore, Math.max(0, 100 - combinedScore)],
+            backgroundColor: [gaugeColor, "rgba(148, 163, 184, 0.2)"],
+            borderWidth: 0,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        rotation: -90,
+        circumference: 180,
+        cutout: "76%",
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      },
+    });
+
+    new Chart(document.getElementById("categoryRadar"), {
+      type: "radar",
+      data: {
+        labels: catOrder,
+        datasets: [
+          {
+            label: "Category Issue %",
+            data: catValues,
+            fill: true,
+            backgroundColor: "rgba(99, 102, 241, 0.22)",
+            borderColor: "#6366f1",
+            pointBackgroundColor: "#06b6d4",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            min: 0,
+            max: 100,
+            ticks: { stepSize: 20, color: theme.textColor, backdropColor: "transparent" },
+            grid: { color: theme.gridColor },
+            angleLines: { color: theme.gridColor },
+            pointLabels: { color: theme.textColor, font: { size: 11 } },
+          },
+        },
+        plugins: {
+          legend: { labels: { color: theme.textColor } },
+        },
+      },
+    });
+  })();
+</script>
+{% endblock %}

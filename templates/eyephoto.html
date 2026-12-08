@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Eye Photo{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="margin-bottom: 1.5rem;">
+    <span class="eyebrow">Phone Camera &amp; Gallery</span>
+    <h1 style="margin: 0 0 0.3rem;">Eye Photo Awareness Check</h1>
+    <p style="margin: 0; color: var(--text-muted); max-width: 760px;">
+      Works smoothly over plain HTTP on mobile devices. Your image is resized to max 800px in the browser,
+      analyzed with MediaPipe Face Mesh (staticImageMode), and saved securely only for your account.
+    </p>
+  </div>
+
+  <div id="photoCdnNotice" class="alert-box alert-warning" style="display: none;"></div>
+  <div id="photoStatus" class="flash" style="display: none;"></div>
+
+  <div class="grid-2" style="margin-bottom: 1.5rem; align-items: start;">
+    <div class="card">
+      <h3 style="margin-top: 0;">Capture or Choose Photo</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+        <label class="btn btn-primary" style="cursor: pointer;">
+          📷 Take Photo (Phone Camera)
+          <input id="cameraInput" type="file" accept="image/*" capture="user" style="display: none;">
+        </label>
+        <label class="btn btn-outline" style="cursor: pointer;">
+          🖼️ Choose from Gallery
+          <input id="galleryInput" type="file" accept="image/*" style="display: none;">
+        </label>
+      </div>
+
+      <div id="photoPreviewWrap" style="display: none; text-align: center; margin-bottom: 1rem;">
+        <canvas id="photoCanvas" class="photo-preview"></canvas>
+      </div>
+
+      <button id="analyzePhotoBtn" type="button" class="btn btn-primary" style="width: 100%;" disabled>
+        Analyze &amp; Save Photo
+      </button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">How Eye Photo Check Works</h3>
+      <ul style="margin: 0; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <li>Client-side resizing caps images at 800px before JPEG compression (server enforces 6 MB max &amp; JPEG magic-byte validation).</li>
+        <li>Measures left &amp; right Eye Aspect Ratio (EAR) openness and percentage asymmetry.</li>
+        <li>Computes a sclera redness index relative to surrounding cheek skin color.</li>
+        <li>Photos are stored outside static folders and served exclusively to you after authentication.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Past Eye Photos -->
+  <div class="card">
+    <h3 style="margin-top: 0;">Your Eye Photo History</h3>
+    {% if photos %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Left / Right EAR</th>
+              <th>Redness Index</th>
+              <th>Risk</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in photos %}
+              <tr>
+                <td>{{ p.created_at | nice_dt }}</td>
+                <td>{{ "%.3f"|format(p.ear_left) }} / {{ "%.3f"|format(p.ear_right) }}</td>
+                <td>{{ p.redness }} / 100</td>
+                <td><span class="badge badge-{{ p.level|lower }}">{{ p.risk }}% ({{ p.level }})</span></td>
+                <td><a href="{{ url_for('eyephoto_report', photo_id=p.id) }}">View Report</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted); margin: 0;">No eye photos analyzed yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/eyephoto.js') }}"></script>
+{% endblock %}

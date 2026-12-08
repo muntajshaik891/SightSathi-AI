@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Eye Tips & 20-20-20 Timer{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="margin-bottom: 1.5rem;">
+    <span class="eyebrow">Daily Eye Care</span>
+    <h1 style="margin: 0 0 0.3rem;">Eye Tips &amp; Interactive 20-20-20 Timer</h1>
+    <p style="margin: 0; color: var(--text-muted);">
+      Build healthy screen habits and know the warning signs that call for prompt professional evaluation.
+    </p>
+  </div>
+
+  <!-- 20-20-20 Timer Card -->
+  <div class="card" style="margin-bottom: 1.5rem; text-align: center;">
+    <h2 style="margin-top: 0;">20-20-20 Focus &amp; Break Timer</h2>
+    <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto 1rem;">
+      Every <strong>20 minutes</strong> of screen work, look at an object at least <strong>20 feet</strong> away for <strong>20 seconds</strong>.
+    </p>
+    <div id="timerModeBadge" class="badge badge-info" style="font-size: 0.9rem; margin-bottom: 0.75rem;">
+      Focus Session (20:00)
+    </div>
+    <div id="timerDisplay" style="font-size: 3.2rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 1rem;">
+      20:00
+    </div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem;">
+      <button id="timerStartBtn" type="button" class="btn btn-primary">Start Timer</button>
+      <button id="timerPauseBtn" type="button" class="btn btn-outline" disabled>Pause</button>
+      <button id="timerBreakBtn" type="button" class="btn btn-outline">Start 20s Break Now</button>
+      <button id="timerResetBtn" type="button" class="btn btn-outline">Reset</button>
+    </div>
+    <div id="timerMessage" class="flash flash-info" style="display: none; margin-top: 1rem;"></div>
+  </div>
+
+  <!-- Urgent Warning Box -->
+  <div class="alert-box alert-danger" style="margin-bottom: 1.5rem;">
+    <h3 style="margin: 0 0 0.5rem;">See a Doctor Urgently If You Notice Any Of These:</h3>
+    <ul style="margin: 0; padding-left: 1.25rem;">
+      <li>Sudden blurred vision, partial loss of vision, or a dark curtain/shadow in your visual field.</li>
+      <li>Sudden onset of flashes of light or a sharp increase in floating spots (floaters).</li>
+      <li>Moderate to severe eye pain, intense redness with headache, nausea, or halos around lights.</li>
+      <li>Sudden double vision, eye injury, or chemical splash (rinse immediately with clean water and seek urgent care).</li>
+    </ul>
+  </div>
+
+  <!-- Tips Cards -->
+  <div class="grid-3">
+    <div class="card card-hover">
+      <h3>Screen Ergonomics</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        Keep screens 50–70 cm away and 10–15 cm below eye level so your upper eyelids naturally cover more of the eye surface, reducing tear evaporation.
+      </p>
+    </div>
+    <div class="card card-hover">
+      <h3>Glare &amp; Lighting Control</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        Position monitors perpendicular to windows, avoid overhead reflections, and match screen brightness to the room.
+      </p>
+    </div>
+    <div class="card card-hover">
+      <h3>Full, Conscious Blinks</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        During intense reading or gaming, blink frequency can drop by half. Pause briefly to blink slowly and completely.
+      </p>
+    </div>
+    <div class="card card-hover">
+      <h3>Outdoor UV Protection</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        Wear sunglasses labeled UV400 or 100% UVA/UVB protection outdoors, even on bright overcast days.
+      </p>
+    </div>
+    <div class="card card-hover">
+      <h3>Hydration &amp; Nutrition</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        Drink water consistently and eat foods rich in vitamin A, lutein, zinc, and omega-3 fatty acids (spinach, carrots, nuts, fish).
+      </p>
+    </div>
+    <div class="card card-hover">
+      <h3>Routine Eye Exams</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        Many eye changes develop silently without pain. Visit an optometrist or ophthalmologist every 1–2 years for a full check.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const FOCUS_SECONDS = 20 * 60;
+    const BREAK_SECONDS = 20;
+
+    let mode = "focus"; // "focus" or "break"
+    let remaining = FOCUS_SECONDS;
+    let intervalId = null;
+
+    const display = document.getElementById("timerDisplay");
+    const modeBadge = document.getElementById("timerModeBadge");
+    const msgBox = document.getElementById("timerMessage");
+    const startBtn = document.getElementById("timerStartBtn");
+    const pauseBtn = document.getElementById("timerPauseBtn");
+    const breakBtn = document.getElementById("timerBreakBtn");
+    const resetBtn = document.getElementById("timerResetBtn");
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 587.33;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {
+        // Ignore audio errors if blocked by autoplay policy
+      }
+    }
+
+    function render() {
+      display.textContent = formatTime(remaining);
+      if (mode === "focus") {
+        modeBadge.textContent = "Focus Session (20:00)";
+        modeBadge.className = "badge badge-info";
+      } else {
+        modeBadge.textContent = "20-Second Eye Break — Look 20 ft Away!";
+        modeBadge.className = "badge badge-low";
+      }
+    }
+
+    function tick() {
+      if (remaining > 0) {
+        remaining -= 1;
+        render();
+        return;
+      }
+
+      playGentleChime();
+      if (mode === "focus") {
+        mode = "break";
+        remaining = BREAK_SECONDS;
+        msgBox.textContent = "20 minutes up! Look 20 feet away for 20 seconds.";
+        msgBox.className = "flash flash-success";
+        msgBox.style.display = "block";
+      } else {
+        mode = "focus";
+        remaining = FOCUS_SECONDS;
+        msgBox.textContent = "Break complete! Starting your next 20-minute focus cycle.";
+        msgBox.className = "flash flash-info";
+        msgBox.style.display = "block";
+      }
+      render();
+    }
+
+    function startTimer() {
+      if (intervalId) return;
+      intervalId = setInterval(tick, 1000);
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+    }
+
+    function pauseTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+    }
+
+    startBtn.addEventListener("click", startTimer);
+    pauseBtn.addEventListener("click", pauseTimer);
+
+    breakBtn.addEventListener("click", () => {
+      pauseTimer();
+      mode = "break";
+      remaining = BREAK_SECONDS;
+      msgBox.textContent = "20-second break active! Look at something 20 feet away.";
+      msgBox.className = "flash flash-success";
+      msgBox.style.display = "block";
+      render();
+      startTimer();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      pauseTimer();
+      mode = "focus";
+      remaining = FOCUS_SECONDS;
+      msgBox.style.display = "none";
+      render();
+    });
+
+    render();
+  })();
+</script>
+{% endblock %}

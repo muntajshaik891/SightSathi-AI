@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="reveal">
+      <span class="eyebrow">Vision Awareness &amp; Monitoring Platform</span>
+      <h1>Detect Early. Track Changes. <span class="gradient-text">Encourage Better Eye Care.</span></h1>
+      <p class="hero-subtitle">
+        SightSathi AI brings together structured visual habit questionnaires, an interactive E-Direction
+        clarity activity, browser-based MediaPipe blink scanning, and mobile eye photo checks — all in
+        one transparent educational monitoring hub.
+      </p>
+      <div class="hero-actions">
+        {% if current_user %}
+          <a href="{{ url_for('screening') }}" class="btn btn-primary btn-lg">Start Screening</a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">Open Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create Free Account</a>
+          <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="floating-eye-card">
+        <svg width="160" height="160" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Animated Eye Illustration">
+          <defs>
+            <linearGradient id="eyeGrad" x1="20" y1="40" x2="180" y2="160" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="90" fill="url(#eyeGrad)" opacity="0.1"/>
+          <path d="M22 100C42 60 70 44 100 44C130 44 158 60 178 100C158 140 130 156 100 156C70 156 42 140 22 100Z" stroke="url(#eyeGrad)" stroke-width="6" fill="none"/>
+          <circle cx="100" cy="100" r="34" stroke="url(#eyeGrad)" stroke-width="5" fill="url(#eyeGrad)" fill-opacity="0.16"/>
+          <circle cx="100" cy="100" r="14" fill="url(#eyeGrad)"/>
+          <circle cx="111" cy="89" r="5" fill="#ffffff"/>
+        </svg>
+        <h3 style="margin: 0.75rem 0 0.25rem;">Proactive Visual Habits</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+          Not a diagnostic device — built to help you notice patterns early and care for your eyes daily.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Strip -->
+<section class="stats-strip">
+  <div class="container grid-4">
+    <div class="stat-strip-item">
+      <strong>15 Questions</strong>
+      <span>Structured Awareness Check</span>
+    </div>
+    <div class="stat-strip-item">
+      <strong>8-Level Activity</strong>
+      <span>Shrinking E-Direction Task</span>
+    </div>
+    <div class="stat-strip-item">
+      <strong>6 Categories</strong>
+      <span>Full Visual Habit Profile</span>
+    </div>
+    <div class="stat-strip-item">
+      <strong>Unlimited Tracking</strong>
+      <span>Longitudinal Trends &amp; Scans</span>
+    </div>
+  </div>
+</section>
+
+<!-- WHO Facts Section -->
+<section class="section">
+  <div class="container">
+    <div class="who-banner reveal">
+      <div class="grid-2" style="align-items: center;">
+        <div>
+          <span class="eyebrow">Global Eye Health Context</span>
+          <h2 style="margin: 0 0 0.75rem;">Why Early Vision Awareness Matters</h2>
+          <p style="margin: 0; color: var(--text-muted);">
+            According to the World Health Organization (WHO), <strong>at least 2.2 billion people</strong>
+            globally live with near or distance vision impairment. In nearly half of these cases — around
+            <strong>1 billion people</strong> — the impairment could have been prevented or has yet to be addressed.
+          </p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <strong class="gradient-text" style="font-size: 1.7rem;">2.2B+</strong>
+            <p style="margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--text-muted);">
+              People worldwide living with vision impairment (WHO).
+            </p>
+          </div>
+          <div class="card">
+            <strong class="gradient-text" style="font-size: 1.7rem;">~1 Billion</strong>
+            <p style="margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--text-muted);">
+              Cases that are preventable or unaddressed with timely care.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5-Step How It Works -->
+<section class="section" style="padding-top: 1rem;">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Simple Workflow</span>
+      <h2>How SightSathi AI Works in 5 Steps</h2>
+      <p>From registration to longitudinal awareness tracking in just a few minutes.</p>
+    </div>
+    <div class="grid-5">
+      <div class="card card-hover reveal">
+        <div class="step-badge">1</div>
+        <h3>Create Profile</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Register securely so every checkup, login, and trend stays private to your account.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="step-badge">2</div>
+        <h3>15 Questions</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Answer 15 questions across 6 categories with a live sticky progress tracker.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="step-badge">3</div>
+        <h3>E-Activity</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Complete 8 shrinking directional E rounds using arrow keys or touch buttons.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="step-badge">4</div>
+        <h3>Eye Scan / Photo</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Optionally run a 30s PC webcam blink scan or upload a mobile eye photo.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="step-badge">5</div>
+        <h3>Track Trends</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Review transparent reports, printable summaries, and multi-week trends.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Feature Cards -->
+<section class="section" style="background: var(--bg-muted);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Platform Capabilities</span>
+      <h2>12 Tools Built for Everyday Eye Awareness</h2>
+      <p>Transparent rules, privacy-preserving browser AI, and clear visual reporting.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card card-hover reveal">
+        <div class="feature-icon">📋</div>
+        <h3>15-Item Screening</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Covers Distance, Near, Eye Strain, Comfort, Night &amp; Clarity, and Lifestyle habits.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">🧭</div>
+        <h3>8-Round E-Activity</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Progressively smaller rotated E targets test directional clarity via keyboard or click.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">⚖️</div>
+        <h3>Transparent Rule Engine</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Open 60/40 combined formula with clear Low, Moderate, and High attention bands.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">🕸️</div>
+        <h3>6-Category Radar Chart</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Spot exactly which visual categories scored 40% or higher at a glance.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">📈</div>
+        <h3>Trend Comparison</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Compares every new report against your previous check (Improving / Stable / Needs attention).</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">📊</div>
+        <h3>Interactive Dashboard</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Line, pie, and bar charts visualize your complete progress and recent logins.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">🎥</div>
+        <h3>30s Live Eye Scan</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Browser MediaPipe Face Mesh measures blink rate, EAR openness, asymmetry &amp; long closures.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">📸</div>
+        <h3>Mobile Eye Photo Check</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Works over HTTP on phones; measures eye openness, symmetry, and sclera redness index.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">🔒</div>
+        <h3>Owner-Only Privacy</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Webcam video never leaves your device; uploaded photos require authenticated ownership.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">⏱️</div>
+        <h3>20-20-20 Break Timer</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Built-in focus and rest timer to help relieve daily digital eye strain.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">🖨️</div>
+        <h3>Print / Save PDF</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Clean print-optimized report sheets you can save as PDF or bring to an optometrist.</p>
+      </div>
+      <div class="card card-hover reveal">
+        <div class="feature-icon">🌙</div>
+        <h3>Light &amp; Dark Modes</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Comfortable viewing theme saved locally alongside full mobile responsiveness.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Eye Care Habits -->
+<section class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Daily Prevention</span>
+      <h2>Simple Eye-Care Habits That Make a Difference</h2>
+    </div>
+    <div class="grid-4">
+      <div class="card reveal">
+        <h3>20-20-20 Breaks</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Every 20 minutes of screen work, look 20 feet away for 20 seconds.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Conscious Blinking</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Blink rates drop sharply on screens; gentle full blinks refresh tear film.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Balanced Lighting</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Avoid reading or gaming in pitch-dark rooms with a bright glare screen.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Routine Checkups</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Schedule a comprehensive professional eye exam every 1-2 years.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="section" style="padding-top: 1rem;">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-list reveal">
+      <details class="faq-item">
+        <summary>Is SightSathi AI a medical diagnosis tool?</summary>
+        <p>No. SightSathi AI is strictly an educational vision awareness and habit monitoring prototype. It does not diagnose eye diseases, measure refractive power (prescription), or replace an eye doctor.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is my webcam video uploaded during the Live Eye Scan?</summary>
+        <p>Never. All MediaPipe Face Mesh landmark processing happens locally in your browser. Only the calculated numeric summary metrics (such as blink rate and average EAR) are saved to your account.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does Live Eye Scan work on PC localhost but not on my phone over WiFi HTTP?</summary>
+        <p>Modern mobile browsers require HTTPS or localhost for live camera streams (`getUserMedia`). When accessing your PC over plain `http://&lt;LAN-IP&gt;:5000`, use the <strong>Eye Photo</strong> feature on your phone instead — standard camera file inputs work over HTTP.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How often should I repeat a screening?</summary>
+        <p>We recommend repeating your awareness check every 2 to 4 weeks to observe trends over time, or consulting a qualified optometrist promptly if you notice sudden vision changes.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="section">
+  <div class="container">
+    <div class="who-banner text-center reveal" style="text-align: center;">
+      <h2 style="margin: 0 0 0.65rem;">Ready to Check In on Your Visual Habits?</h2>
+      <p style="margin: 0 auto 1.5rem; max-width: 580px; color: var(--text-muted);">
+        Take the 15-question screening and 8-round E-Direction activity to receive your personalized awareness report.
+      </p>
+      {% if current_user %}
+        <a href="{{ url_for('screening') }}" class="btn btn-primary btn-lg">Start Screening Now</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create Your Free Account</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

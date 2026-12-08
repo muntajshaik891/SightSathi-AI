@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}E-Direction Activity{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div class="card activity-stage">
+    <span class="eyebrow">Step 2 of 2</span>
+    <h1 style="margin: 0 0 0.35rem;">E-Direction Clarity Activity</h1>
+    <p style="margin: 0 0 1rem; color: var(--text-muted); font-size: 0.94rem;">
+      Which direction are the open arms of the letter <strong>E</strong> pointing?
+      Use the arrow buttons below or your keyboard arrow keys (8 rounds, progressively smaller).
+    </p>
+
+    <div class="progress-row">
+      <span id="roundLabel">Round 1 of 8</span>
+      <span style="color: var(--text-muted); font-size: 0.85rem;">Keep comfortable reading distance</span>
+    </div>
+    <div class="progress-track">
+      <div id="activityProgress" class="progress-fill"></div>
+    </div>
+
+    <div id="activityStatus" class="flash" style="display: none; margin-top: 1rem;"></div>
+
+    <div class="e-viewport" aria-live="polite">
+      <span id="eGlyph" class="e-glyph" aria-label="Directional letter E">E</span>
+    </div>
+
+    <div class="arrow-pad" role="group" aria-label="Direction buttons">
+      <button type="button" class="arrow-btn arrow-up" data-dir="up" aria-label="Up">↑</button>
+      <button type="button" class="arrow-btn arrow-left" data-dir="left" aria-label="Left">←</button>
+      <button type="button" class="arrow-btn arrow-down" data-dir="down" aria-label="Down">↓</button>
+      <button type="button" class="arrow-btn arrow-right" data-dir="right" aria-label="Right">→</button>
+    </div>
+
+    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">
+      Tip: Press <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> on your keyboard for fast responses.
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/activity.js') }}"></script>
+{% endblock %}

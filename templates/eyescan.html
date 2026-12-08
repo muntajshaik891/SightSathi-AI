@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Live Eye Scan{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="margin-bottom: 1.5rem;">
+    <span class="eyebrow">PC Webcam &middot; Privacy First</span>
+    <h1 style="margin: 0 0 0.3rem;">30-Second Live Eye Scan</h1>
+    <p style="margin: 0; color: var(--text-muted); max-width: 760px;">
+      MediaPipe Face Mesh runs entirely in your browser to measure blink rate, average Eye Aspect Ratio (EAR),
+      left/right asymmetry, long closures (&ge;0.6s), viewing distance, and ambient brightness.
+      <strong>Video is never uploaded.</strong>
+    </p>
+  </div>
+
+  <div id="scanCompatWarning" class="alert-box alert-warning" style="display: none;"></div>
+  <div id="scanStatusBanner" class="flash" style="display: none;"></div>
+
+  <div class="grid-2" style="margin-bottom: 1.5rem; align-items: start;">
+    <div class="card">
+      <div class="video-stage">
+        <video id="scanVideo" playsinline muted></video>
+        <canvas id="scanOverlay"></canvas>
+      </div>
+      <div style="margin-top: 1rem;">
+        <div class="progress-row">
+          <span>Scan Progress</span>
+          <span id="scanTimer">30s</span>
+        </div>
+        <div class="progress-track">
+          <div id="scanProgress" class="progress-fill"></div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+        <button id="startScanBtn" type="button" class="btn btn-primary" style="flex: 1;">Start 30s Scan</button>
+        <button id="stopScanBtn" type="button" class="btn btn-outline" disabled>Cancel</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Live Tracking Telemetry</h3>
+      <div class="grid-3" style="margin-bottom: 1rem;">
+        <div style="padding: 0.8rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); text-align: center;">
+          <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Blinks</span>
+          <strong id="liveBlinks" style="font-size: 1.5rem;">0</strong>
+        </div>
+        <div style="padding: 0.8rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); text-align: center;">
+          <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Live EAR</span>
+          <strong id="liveEar" style="font-size: 1.5rem;">--</strong>
+        </div>
+        <div style="padding: 0.8rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); text-align: center;">
+          <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Face Detected</span>
+          <strong id="liveQuality" style="font-size: 1.5rem;">0%</strong>
+        </div>
+      </div>
+
+      <h4 style="margin-bottom: 0.45rem;">Tips for an Accurate Scan</h4>
+      <ul style="margin: 0; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.4rem;">
+        <li>Sit in front of even lighting (avoid strong windows directly behind you).</li>
+        <li>Keep your face centered so at least 60% of frames detect your face (scans below 60% are rejected).</li>
+        <li>Look naturally at the screen and blink normally for 30 seconds.</li>
+        <li>On a phone over plain HTTP WiFi? Use <a href="{{ url_for('eyephoto') }}">Eye Photo</a> instead.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Trend Chart & Scan History -->
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin-top: 0;">Eye Scan Trend</h3>
+      {% if scans %}
+        <div class="chart-box">
+          <canvas id="scanTrendChart"></canvas>
+        </div>
+      {% else %}
+        <p style="color: var(--text-muted); margin: 0;">Complete a Live Eye Scan to view your blink rate &amp; risk trend.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Past Live Eye Scans</h3>
+      {% if scans %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Blink Rate</th>
+                <th>EAR</th>
+                <th>Risk</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in scans %}
+                <tr>
+                  <td>{{ s.created_at | nice_dt }}</td>
+                  <td>{{ s.blink_rate }}/min</td>
+                  <td>{{ "%.3f"|format(s.ear_avg) }}</td>
+                  <td><span class="badge badge-{{ s.level|lower }}">{{ s.risk }}% ({{ s.level }})</span></td>
+                  <td><a href="{{ url_for('eyescan_report', scan_id=s.id) }}">View</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: var(--text-muted); margin: 0;">No scans recorded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/eyescan.js') }}"></script>
+{% if scans %}
+<script>
+  (function () {
+    const theme = window.getChartTheme();
+    const labels = {{ trend_labels | tojson }};
+    const risks = {{ trend_risks | tojson }};
+    const blinks = {{ trend_blinks | tojson }};
+
+    new Chart(document.getElementById("scanTrendChart"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Risk Score %",
+            data: risks,
+            borderColor: "#6366f1",
+            backgroundColor: "rgba(99, 102, 241, 0.15)",
+            fill: true,
+            tension: 0.25,
+          },
+          {
+            label: "Blink Rate (/min)",
+            data: blinks,
+            borderColor: "#06b6d4",
+            tension: 0.25,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+          x: { ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+        },
+        plugins: { legend: { labels: { color: theme.textColor } } },
+      },
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

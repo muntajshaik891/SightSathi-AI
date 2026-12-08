@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrapper card">
+    <span class="eyebrow">Create Account</span>
+    <h1 style="margin: 0 0 0.35rem; font-size: 1.75rem;">Join SightSathi AI</h1>
+    <p style="margin: 0 0 1.4rem; color: var(--text-muted); font-size: 0.92rem;">
+      Track your vision awareness screenings, live eye scans, and photo checks privately.
+    </p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input id="name" name="name" type="text" class="form-control" required minlength="2" value="{{ form_name or '' }}" placeholder="e.g., Aarav Sharma">
+      </div>
+      <div class="form-group">
+        <label for="age">Age (5 - 110)</label>
+        <input id="age" name="age" type="number" class="form-control" required min="5" max="110" value="{{ form_age or '' }}" placeholder="e.g., 24">
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" class="form-control" required value="{{ form_email or '' }}" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password (minimum 6 characters)</label>
+        <input id="password" name="password" type="password" class="form-control" required minlength="6" placeholder="At least 6 characters">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+    </form>
+
+    <p style="margin: 1.25rem 0 0; text-align: center; font-size: 0.9rem; color: var(--text-muted);">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

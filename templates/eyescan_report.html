@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Eye Scan Report{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+      <span class="eyebrow">Live Eye Scan #{{ scan.id }}</span>
+      <h1 style="margin: 0 0 0.2rem;">Webcam Eye Scan Awareness Report</h1>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+        Recorded on {{ scan.created_at | nice_dt }} &middot; Duration {{ scan.duration }}s &middot; Quality {{ scan.quality }}%
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.6rem;" class="no-print">
+      <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save PDF</button>
+      <a href="{{ url_for('eyescan') }}" class="btn btn-outline">Back to Eye Scan</a>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom: 1.5rem;">
+    <div class="card" style="text-align: center;">
+      <h3 style="margin-top: 0;">Scan Risk Score</h3>
+      <div class="gauge-box">
+        <canvas id="scanRiskGauge"></canvas>
+        <div class="gauge-center">
+          <strong>{{ scan.risk }}%</strong>
+          <span class="badge badge-{{ scan.level|lower }}">{{ scan.level }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Findings Distribution</h3>
+      <div class="chart-box" style="height: 210px;">
+        <canvas id="scanFindingsPie"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Trend vs. Previous Scan</h3>
+      <span class="badge badge-{{ trend.badge }}" style="margin-bottom: 0.6rem;">{{ trend.label }}</span>
+      <p style="margin: 0 0 0.6rem;">{{ trend.detail }}</p>
+      {% if prev_scan %}
+        <p style="margin: 0; font-size: 0.84rem; color: var(--text-muted);">
+          Previous scan risk: <strong>{{ prev_scan.risk }}%</strong> on {{ prev_scan.created_at | nice_dt }}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Blink Rate Comparison & Detailed Findings -->
+  <div class="grid-2" style="margin-bottom: 1.5rem;">
+    <div class="card">
+      <h3 style="margin-top: 0;">Blink Rate vs. Typical Range</h3>
+      <div class="chart-box" style="height: 260px;">
+        <canvas id="blinkRateBar"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Recommended Tips</h3>
+      <ul style="margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem;">
+        {% for tip in tips_list %}
+          <li style="font-size: 0.93rem;">{{ tip }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top: 0;">Detailed Findings</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Measured Value</th>
+            <th>Status</th>
+            <th>Interpretation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in findings %}
+            <tr>
+              <td><strong>{{ f.metric }}</strong></td>
+              <td>{{ f.value }}</td>
+              <td><span class="badge badge-{{ f.status|lower }}">{{ f.status }}</span></td>
+              <td style="color: var(--text-muted);">{{ f.note }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>Educational Awareness Disclaimer:</strong> This Live Eye Scan report is an educational awareness prototype,
+    NOT a medical diagnosis. It cannot diagnose eye diseases, measure eyesight power, or replace an eye examination.
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const theme = window.getChartTheme();
+    const risk = {{ scan.risk | tojson }};
+    const level = {{ scan.level | tojson }};
+    const counts = {{ status_counts | tojson }};
+    const blinkRate = {{ scan.blink_rate | tojson }};
+
+    const gaugeColor = level === "Low" ? "#22c55e" : level === "Moderate" ? "#f59e0b" : "#ef4444";
+
+    new Chart(document.getElementById("scanRiskGauge"), {
+      type: "doughnut",
+      data: {
+        labels: ["Risk", "Remaining"],
+        datasets: [{ data: [risk, Math.max(0, 100 - risk)], backgroundColor: [gaugeColor, "rgba(148,163,184,0.2)"], borderWidth: 0 }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        rotation: -90,
+        circumference: 180,
+        cutout: "76%",
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      },
+    });
+
+    new Chart(document.getElementById("scanFindingsPie"), {
+      type: "pie",
+      data: {
+        labels: ["Normal", "Watch", "Alert"],
+        datasets: [{ data: [counts.Normal, counts.Watch, counts.Alert], backgroundColor: ["#22c55e", "#f59e0b", "#ef4444"] }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: theme.textColor } } },
+      },
+    });
+
+    new Chart(document.getElementById("blinkRateBar"), {
+      type: "bar",
+      data: {
+        labels: ["Typical Min (12)", "Your Blink Rate", "Typical Max (22)"],
+        datasets: [
+          {
+            label: "Blinks / minute",
+            data: [12, blinkRate, 22],
+            backgroundColor: ["#94a3b8", "#6366f1", "#94a3b8"],
+            borderRadius: 8,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+          x: { ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+        },
+        plugins: { legend: { display: false } },
+      },
+    });
+  })();
+</script>
+{% endblock %}

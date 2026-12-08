@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container section-sm">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+      <span class="eyebrow">Personal Overview</span>
+      <h1 style="margin: 0 0 0.2rem;">Welcome, {{ current_user.name }}</h1>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+        Last login: <strong>{{ last_login | nice_dt }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+      <a href="{{ url_for('screening') }}" class="btn btn-primary">+ New Screening</a>
+      <a href="{{ url_for('eyescan') }}" class="btn btn-outline">Live Eye Scan</a>
+      <a href="{{ url_for('eyephoto') }}" class="btn btn-outline">Eye Photo</a>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="grid-4" style="margin-bottom: 1.5rem;">
+    <div class="card stat-card">
+      <span class="stat-label">Total Screenings</span>
+      <span class="stat-value gradient-text">{{ total_screenings }}</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Login Count</span>
+      <span class="stat-value">{{ login_count }}</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Average Score</span>
+      <span class="stat-value">
+        {% if avg_score is not none %}{{ avg_score }}%{% else %}--{% endif %}
+      </span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Latest Level</span>
+      <div style="margin-top: 0.35rem;">
+        {% if latest_screening %}
+          <span class="badge badge-{{ latest_screening.level|lower }}" style="font-size: 1rem; padding: 0.35rem 0.95rem;">
+            {{ latest_screening.level }} ({{ latest_screening.combined }}%)
+          </span>
+        {% else %}
+          <span class="badge badge-info">No Data Yet</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Eye Scan & Eye Photo Banner -->
+  <div class="banner-card" style="margin-bottom: 1.5rem;">
+    <div>
+      <h3 style="margin: 0 0 0.25rem;">Camera-Based Vision Awareness Checks</h3>
+      {% if latest_scan %}
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+          Latest Live Eye Scan: <strong>{{ latest_scan.created_at | nice_dt }}</strong> &middot;
+          Blink rate <strong>{{ latest_scan.blink_rate }}/min</strong> &middot;
+          Risk <strong>{{ latest_scan.risk }}%</strong>
+          <span class="badge badge-{{ latest_scan.level|lower }}">{{ latest_scan.level }}</span>
+        </p>
+      {% elif latest_photo %}
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+          Latest Eye Photo: <strong>{{ latest_photo.created_at | nice_dt }}</strong> &middot;
+          Risk <strong>{{ latest_photo.risk }}%</strong>
+          <span class="badge badge-{{ latest_photo.level|lower }}">{{ latest_photo.level }}</span>
+        </p>
+      {% else %}
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+          Try our 30-second PC webcam blink scan or mobile eye photo check (MediaPipe Face Mesh).
+        </p>
+      {% endif %}
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+      {% if latest_scan %}
+        <a href="{{ url_for('eyescan_report', scan_id=latest_scan.id) }}" class="btn btn-outline btn-sm">Latest Scan Report</a>
+      {% endif %}
+      <a href="{{ url_for('eyescan') }}" class="btn btn-primary btn-sm">Open Live Eye Scan</a>
+      <a href="{{ url_for('eyephoto') }}" class="btn btn-outline btn-sm">Open Eye Photo</a>
+    </div>
+  </div>
+
+  <!-- Progress/Trend & Eye Tip of the Day -->
+  <div class="grid-2" style="margin-bottom: 1.5rem;">
+    <div class="card">
+      <h3 style="margin-top: 0;">Progress &amp; Trend</h3>
+      {% if trend %}
+        <span class="badge badge-{{ trend.badge }}" style="margin-bottom: 0.5rem;">{{ trend.label }}</span>
+        <p style="margin: 0 0 0.6rem;">{{ trend.detail }}</p>
+        <a href="{{ url_for('report', screening_id=latest_screening.id) }}" class="btn btn-outline btn-sm">View Latest Report</a>
+      {% else %}
+        <p style="margin: 0; color: var(--text-muted);">
+          Complete your first questionnaire and E-Direction activity to unlock trend tracking.
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Eye Tip of the Day</h3>
+      <p style="margin: 0 0 0.75rem; font-size: 0.98rem;">{{ tip_of_day }}</p>
+      <a href="{{ url_for('tips') }}" class="btn btn-outline btn-sm">Open 20-20-20 Timer &amp; Tips</a>
+    </div>
+  </div>
+
+  {% if total_screenings == 0 %}
+    <!-- Empty State -->
+    <div class="card" style="text-align: center; padding: 3rem 1.5rem; margin-bottom: 1.5rem;">
+      <h2 style="margin-top: 0;">No Screenings Recorded Yet</h2>
+      <p style="max-width: 520px; margin: 0 auto 1.25rem; color: var(--text-muted);">
+        Take your first 15-question vision awareness check and 8-round E-Direction activity to see
+        interactive trend charts, category breakdowns, and personalized recommendations.
+      </p>
+      <a href="{{ url_for('screening') }}" class="btn btn-primary btn-lg">Start Your First Screening</a>
+    </div>
+  {% else %}
+    <!-- Charts Grid -->
+    <div class="grid-2" style="margin-bottom: 1.5rem;">
+      <div class="card">
+        <h3 style="margin-top: 0;">Awareness Score Over Time</h3>
+        <div class="chart-box">
+          <canvas id="scoreLineChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top: 0;">Attention Level Distribution</h3>
+        <div class="chart-box">
+          <canvas id="levelPieChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h3 style="margin-top: 0;">Latest Category Scores (%)</h3>
+      <div class="chart-box">
+        <canvas id="categoryBarChart"></canvas>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Recent Screenings & Recent Logins -->
+  <div class="grid-2">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <h3 style="margin: 0;">Recent Screenings</h3>
+        <a href="{{ url_for('history') }}" style="font-size: 0.88rem;">View all →</a>
+      </div>
+      {% if recent_screenings %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Combined</th>
+                <th>Level</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in recent_screenings %}
+                <tr>
+                  <td>{{ s.created_at | nice_dt }}</td>
+                  <td>{{ s.combined }}%</td>
+                  <td><span class="badge badge-{{ s.level|lower }}">{{ s.level }}</span></td>
+                  <td><a href="{{ url_for('report', screening_id=s.id) }}">View</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: var(--text-muted); margin: 0;">No screenings yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Recent Logins</h3>
+      {% if recent_logins %}
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.55rem;">
+          {% for log in recent_logins %}
+            <li style="padding: 0.55rem 0.75rem; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 0.9rem;">
+              {{ log.login_time | nice_dt }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p style="color: var(--text-muted); margin: 0;">No login records found.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if total_screenings > 0 %}
+<script>
+  (function () {
+    const theme = window.getChartTheme();
+    const lineLabels = {{ line_labels | tojson }};
+    const lineScores = {{ line_scores | tojson }};
+    const levelCounts = {{ level_counts | tojson }};
+    const catOrder = {{ category_order | tojson }};
+    const latestCats = {{ latest_categories | tojson }};
+    const catValues = catOrder.map((c) => latestCats[c] ?? 0);
+
+    new Chart(document.getElementById("scoreLineChart"), {
+      type: "line",
+      data: {
+        labels: lineLabels,
+        datasets: [
+          {
+            label: "Combined Score %",
+            data: lineScores,
+            borderColor: "#6366f1",
+            backgroundColor: "rgba(99, 102, 241, 0.16)",
+            fill: true,
+            tension: 0.3,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 0, max: 100, ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+          x: { ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+        },
+        plugins: { legend: { labels: { color: theme.textColor } } },
+      },
+    });
+
+    new Chart(document.getElementById("levelPieChart"), {
+      type: "pie",
+      data: {
+        labels: ["Low", "Moderate", "High"],
+        datasets: [
+          {
+            data: [levelCounts.Low, levelCounts.Moderate, levelCounts.High],
+            backgroundColor: ["#22c55e", "#f59e0b", "#ef4444"],
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: theme.textColor } } },
+      },
+    });
+
+    new Chart(document.getElementById("categoryBarChart"), {
+      type: "bar",
+      data: {
+        labels: catOrder,
+        datasets: [
+          {
+            label: "Category %",
+            data: catValues,
+            backgroundColor: ["#6366f1", "#4f46e5", "#06b6d4", "#0891b2", "#8b5cf6", "#14b8a6"],
+            borderRadius: 8,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 0, max: 100, ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+          x: { ticks: { color: theme.textColor }, grid: { color: theme.gridColor } },
+        },
+        plugins: { legend: { display: false } },
+      },
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}
